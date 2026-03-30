@@ -1,57 +1,104 @@
-
 @extends('layouts.app')
 @section('title', 'Rendez-vous')
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Rendez-vous #{{ $rendezvous->id_rendezvous }}</h2>
-    <div class="gap-2 d-flex">
-        <a href="{{ route('rendezvous.edit', $rendezvous) }}" class="btn btn-warning">
-            <i class="fas fa-edit me-2"></i>Modifier
-        </a>
-        <a href="{{ route('rendezvous.index') }}" class="btn btn-secondary">Retour</a>
-    </div>
-</div>
 
-<div class="card">
-    <div class="card-body">
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Patient</label>
-                <p>{{ $rendezvous->patient->nom }} {{ $rendezvous->patient->prenom }}</p>
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Rendez-vous #{{ $rendezvous->id_rendezvous }}</h1>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('rendezvous.edit', $rendezvous->id_rendezvous) }}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+                    <a href="{{ route('rendezvous.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour
+                    </a>
+                </div>
             </div>
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Médecin</label>
-                <p>{{ $rendezvous->medecin->nom }}</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Informations du Rendez-vous</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Patient</strong></label>
+                        <p>
+                            @if($rendezvous->patient)
+                                <a href="{{ route('patients.show', $rendezvous->patient->id_patient) }}">{{ $rendezvous->patient->nom }} {{ $rendezvous->patient->prenom }}</a>
+                            @else
+                                Non assigné
+                            @endif
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Médecin</strong></label>
+                        <p>
+                            @if($rendezvous->medecin)
+                                {{ $rendezvous->medecin->nom }} {{ $rendezvous->medecin->prenom }}
+                            @else
+                                Non assigné
+                            @endif
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Date</strong></label>
+                        <p>
+                            @if($rendezvous->date)
+                                {{ \Carbon\Carbon::parse($rendezvous->date)->format('d/m/Y') }}
+                            @else
+                                Non défini
+                            @endif
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Heure</strong></label>
+                        <p>
+                            @if($rendezvous->heure)
+                                {{ $rendezvous->heure }}
+                            @else
+                                Non défini
+                            @endif
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Date</label>
-                <p>{{ $rendezvous->date_rdv->format('d/m/Y') }}</p>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Heure</label>
-                <p>{{ $rendezvous->heure_rdv }}</p>
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Détails</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Motif</strong></label>
+                        <p>{{ $rendezvous->motif ?? 'Non renseigné' }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Statut</strong></label>
+                        <p>
+                            @if($rendezvous->statut === 'Confirmé')
+                                <span class="badge bg-success">Confirmé</span>
+                            @elseif($rendezvous->statut === 'Planifié')
+                                <span class="badge bg-warning">Planifié</span>
+                            @elseif($rendezvous->statut === 'Complété')
+                                <span class="badge bg-info">Complété</span>
+                            @else
+                                <span class="badge bg-danger">{{ $rendezvous->statut }}</span>
+                            @endif
+                        </p>
+                    </div>
+
+                </div>
             </div>
         </div>
-
-        <div class="row mb-3">
-    <div class="col-md-6">
-        <label class="form-label fw-bold">Statut</label>
-        <p>
-            <span class="badge bg-{{ $rendezvous->statut == 'Confirmé' ? 'success' : ($rendezvous->statut == 'Annulé' ? 'danger' : 'warning') }}">
-                {{ $rendezvous->statut }}
-            </span>
-        </p>
     </div>
 </div>
 
-<div class="mb-3">
-    <label class="form-label fw-bold">Motif</label>
-    <p>{{ $rendezvous->motif }}</p>
-</div>
-        </div>
-    </div>
-</div>
 @endsection
